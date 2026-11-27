@@ -136,7 +136,7 @@ swap("import com.kdt.mcgui.mcVersionSpinner;",
      "import git.artdeell.mojo.bc.InstanceBarState;")
 swap("private mcVersionSpinner mVersionSpinner;", "private InstanceBarState mVersionSpinner;")
 swap("        mVersionSpinner = null;\n    }",
-     "        if (mVersionSpinner != null) mVersionSpinner.detach();\n        mVersionSpinner = null;\n    }")
+     "        if (mVersionSpinner != null) mVersionSpinner.detach();\n        git.artdeell.mojo.bc.HomeBridge.clear();\n        mVersionSpinner = null;\n    }")
 
 start_marker = "    @Override\n    public void onViewCreated("
 end_marker = "    @Override\n    public void onDestroyView()"
@@ -192,6 +192,10 @@ NEW = '''    @Override
         actions.setOnInstallJar(this::runInstallerWithConfirmation);
         actions.setOnShareLogs(() -> shareLog(requireContext()));
 
+        git.artdeell.mojo.bc.HomeBridge.set(mVersionSpinner, actions,
+                () -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true),
+                () -> mVersionSpinner.openEditor(requireActivity()),
+                () -> mVersionSpinner.createInstance(requireActivity()));
         BlockCometHome.sidebar(sidebar, actions, isTwoPane());
         BlockCometHome.bar(bar, mVersionSpinner, isTwoPane(),
                 () -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true),

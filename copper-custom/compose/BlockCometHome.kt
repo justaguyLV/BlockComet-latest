@@ -143,7 +143,7 @@ object BlockCometHome {
     @JvmStatic
     fun sidebar(view: ComposeView, actions: HomeActions, twoPane: Boolean) {
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        view.setContent { BlockCometTheme { HomeSidebar(actions, showWikiSocial = !twoPane) } }
+        view.setContent { BlockCometTheme { HomeSidebar(actions, twoPane) } }
     }
 
     @JvmStatic
@@ -161,28 +161,23 @@ object BlockCometHome {
 // ─── Sidebar ─────────────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun HomeSidebar(a: HomeActions, showWikiSocial: Boolean) {
-    val ctx = LocalContext.current
-    val lang = androidx.core.os.ConfigurationCompat.getLocales(ctx.resources.configuration).get(0)?.language ?: ""
-    // The old launcher showed Telegram instead of Discord in Russian and Ukrainian
-    val socialIcon = if (lang == "ru" || lang == "uk") R.drawable.ic_telegram else R.drawable.ic_discord
-
+private fun HomeSidebar(a: HomeActions, twoPane: Boolean) {
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(vertical = 8.dp)
     ) {
-        if (showWikiSocial) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PillButton(R.drawable.ic_px_book, stringResource(R.string.mcl_tab_wiki), Modifier.weight(1f),
-                    onClick = { a.onWiki?.run() }, onLongClick = { a.onWikiLong?.run() })
-                PillButton(socialIcon, stringResource(R.string.mcl_button_social_media), Modifier.weight(1f),
-                    onClick = { a.onSocial?.run() })
+        BrandHeader()
+        if (!twoPane) {
+            // Portrait: the cards live here (in landscape they are in the right pane)
+            val st = HomeBridge.state
+            if (st != null) {
+                Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    DashboardCards(st, translucent = false, showPlay = false)
+                }
             }
+            HomePills(a)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
         }
 
@@ -198,6 +193,48 @@ private fun HomeSidebar(a: HomeActions, showWikiSocial: Boolean) {
         MenuRow(R.drawable.ic_px_folder, stringResource(R.string.mcl_button_open_directory)) { a.onOpenDirectory?.run() }
         MenuRow(R.drawable.ic_px_java_run, stringResource(R.string.main_install_jar_file)) { a.onInstallJar?.run() }
         MenuRow(R.drawable.ic_px_sharelog, stringResource(R.string.main_share_logs)) { a.onShareLogs?.run() }
+    }
+}
+
+/** Logo, name and tagline at the top of the side menu */
+@Composable
+private fun BrandHeader() {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(painterResource(R.drawable.ic_blockcomet), contentDescription = null, modifier = Modifier.size(52.dp))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(
+                "BlockComet",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                "Play \u2022 Connect \u2022 Share",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** About and Discord (Telegram in Russian and Ukrainian, as in the old launcher) */
+@Composable
+internal fun HomePills(a: HomeActions) {
+    val ctx = LocalContext.current
+    val lang = androidx.core.os.ConfigurationCompat.getLocales(ctx.resources.configuration).get(0)?.language ?: ""
+    val socialIcon = if (lang == "ru" || lang == "uk") R.drawable.ic_telegram else R.drawable.ic_discord
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        PillButton(R.drawable.ic_px_book, stringResource(R.string.mcl_tab_wiki), Modifier.weight(1f),
+            onClick = { a.onWiki?.run() }, onLongClick = { a.onWikiLong?.run() })
+        PillButton(socialIcon, stringResource(R.string.mcl_button_social_media), Modifier.weight(1f),
+            onClick = { a.onSocial?.run() })
     }
 }
 
@@ -267,15 +304,17 @@ private fun InstanceBar(state: InstanceBarState, twoPane: Boolean, onPlay: () ->
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         InstanceSelector(state, onCreate, Modifier.weight(1f))
-        IconButton(onClick = onEdit) {
-            Image(painterResource(R.drawable.ic_px_edit), contentDescription = null, modifier = Modifier.size(26.dp))
-        }
-        Button(
-            onClick = onPlay,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.heightIn(min = 52.dp).widthIn(min = 112.dp)
-        ) {
-            Text(stringResource(R.string.main_play).uppercase(), style = MaterialTheme.typography.titleMedium)
+        if (!twoPane) {
+            IconButton(onClick = onEdit) {
+                Image(painterResource(R.drawable.ic_px_edit), contentDescription = null, modifier = Modifier.size(26.dp))
+            }
+            Button(
+                onClick = onPlay,
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.heightIn(min = 52.dp).widthIn(min = 112.dp)
+            ) {
+                Text(stringResource(R.string.main_play).uppercase(), style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }
@@ -347,7 +386,7 @@ private fun InstanceSelector(state: InstanceBarState, onCreate: () -> Unit, modi
 }
 
 @Composable
-private fun InstanceIcon(instance: DisplayInstance, size: Dp) {
+internal fun InstanceIcon(instance: DisplayInstance, size: Dp) {
     val ctx = LocalContext.current
     val bitmap = remember(instance.key, instance.icon) {
         runCatching { InstanceIconProvider.fetchIcon(ctx.resources, instance).toBitmap().asImageBitmap() }.getOrNull()
@@ -361,7 +400,7 @@ private fun InstanceIcon(instance: DisplayInstance, size: Dp) {
 }
 
 /** Same text the old list showed: "name - version", with the latest release/snapshot spelled out */
-private fun instanceLabel(ctx: Context, d: DisplayInstance): String {
+internal fun instanceLabel(ctx: Context, d: DisplayInstance): String {
     val name = Tools.validOrNullString(d.name)
     var version = Tools.validOrNullString(d.versionId)
     if (Instance.VERSION_LATEST_RELEASE.equals(version, ignoreCase = true)) {

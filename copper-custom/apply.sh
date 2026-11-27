@@ -579,4 +579,7 @@ python3 "$HERE/compose_home.py" "$RES" "$JAVA" "$HERE"
 # 15. Jetpack Compose "create instance" screen (Phase 2)
 python3 "$HERE/compose_create.py" "$RES" "$JAVA" "$HERE"
 
+# 16. Home dashboard: version + Play, memory, system and friends cards over the custom background (Phase 3b)
+python3 "$HERE/compose_dashboard.py" "$RES" "$JAVA" "$HERE"
+
 echo "apply.sh: done"

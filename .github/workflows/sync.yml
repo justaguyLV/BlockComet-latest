@@ -1,0 +1,19 @@
+name: Sync latest launcher
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy latest build from BlockComet-dev
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir dl && cd dl
+          gh release download copper-latest -R justaguyLV/BlockComet-dev
+          sha256sum BlockComet.apk | tee SHA256.txt
+          gh release upload latest BlockComet.apk THIRD_PARTY_NOTICES.txt SHA256.txt -R "$GITHUB_REPOSITORY" --clobber

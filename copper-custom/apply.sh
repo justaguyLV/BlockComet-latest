@@ -573,4 +573,7 @@ python3 "$HERE/rtlfix.py" "$RES"
 # 14. Jetpack Compose home screen: side menu, instance bar and play button (all actions kept, drawn by Compose)
 python3 "$HERE/compose_home.py" "$RES" "$JAVA" "$HERE"
 
+# 15. Jetpack Compose "create instance" screen (Phase 2)
+python3 "$HERE/compose_create.py" "$RES" "$JAVA" "$HERE"
+
 echo "apply.sh: done"

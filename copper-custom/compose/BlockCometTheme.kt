@@ -70,7 +70,6 @@ fun BlockCometTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes, content = content)
 }
 
-private fun Color.toArgb(): Int = androidx.compose.ui.graphics.toArgb(this)
 
 private fun Typography.withFamily(f: FontFamily) = copy(
     displayLarge = displayLarge.copy(fontFamily = f),
